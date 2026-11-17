@@ -1,0 +1,42 @@
+# MachinOps landing page
+
+A standalone, responsive marketing site for DocuShop and Nexus. Product content is based on the existing application at `/Users/milo/Documents/nuxt-app`. The source application was not modified.
+
+## Run locally
+
+Requires Node.js 22 or later. No packages to install.
+
+```sh
+npm run dev
+```
+
+Open http://127.0.0.1:3100 (English) or http://127.0.0.1:3100/fr (French). The header language switch preserves campaign parameters and the current section. Both pages share the same app branding and styles. Run `npm run check` for JavaScript syntax checks.
+
+## Lead collection
+
+The form POSTs to `/api/leads`. Valid submissions are saved to `data/leads.jsonl` on the server. This directory is never served over HTTP and is excluded from version control. Each line contains a JSON lead with consent, timestamp, interest, preferred language (`locale`), and campaign attribution (`utm_source` and `utm_campaign`). Treat this file as private customer information.
+
+Optional environment variables:
+
+- `PORT`: default 3100.
+- `HOST`: default 127.0.0.1; set to 0.0.0.0 behind a production reverse proxy.
+- `LEAD_WEBHOOK_URL`: HTTPS CRM/automation endpoint to receive each saved lead.
+- `LEAD_WEBHOOK_TOKEN`: optional bearer token for the webhook.
+
+The form saves requests locally without a webhook; it does not send email or calendar invitations. Webhook delivery failures are logged, with the saved lead retained for manual recovery. Automatic retries are not implemented. Connect and test your CRM or email automation before directing paid traffic here. The webhook receives personal information, so use an endpoint you control.
+
+For production, run the Node server with persistent storage, HTTPS, process supervision, backups and an appropriate retention policy. Static-only hosting will not run the form endpoint. In-memory rate limiting is basic and per process; use edge rate limits for a public deployment.
+
+## Design and content
+
+- Responsive visual theme using the MachinOps app’s blue/slate brand tokens, Roboto, existing logo, and locally served PrimeIcons. Original SVG/CSS ecosystem illustration.
+- Product details, interconnection workflow, integrations, FAQs and lead form.
+- Mobile menu, product-interest selection, accessible form status and reduced-motion support.
+- Product previews are illustrative, not screenshots.
+- MCP is explicitly presented as discovery, not a shipped capability.
+- No invented prices, customer logos, testimonials, or performance claims.
+- Google Fonts are optional; system font fallbacks apply when offline.
+
+## Verification
+
+JavaScript syntax checks passed. HTTP checks verified static assets, validation, honeypot behavior, persisted lead creation and blocked public access to lead storage. The test lead was removed. The computer-use browser runtime was unavailable, so desktop and mobile visual QA remains to be done.
