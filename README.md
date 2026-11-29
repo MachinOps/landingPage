@@ -12,9 +12,21 @@ npm run dev
 
 Open http://127.0.0.1:3100 (English) or http://127.0.0.1:3100/fr (French). The header language switch preserves campaign parameters and the current section. Both pages share the same app branding and styles. Run `npm run check` for JavaScript syntax checks.
 
-## Lead collection
+## Deploy to Netlify
 
-The form POSTs to `/api/leads`. Valid submissions are saved to `data/leads.jsonl` on the server. This directory is never served over HTTP and is excluded from version control. Each line contains a JSON lead with consent, timestamp, interest, preferred language (`locale`), and campaign attribution (`utm_source` and `utm_campaign`). Treat this file as private customer information.
+Import this repository in Netlify. The committed `netlify.toml` sets the build command to `npm run check`, publishes `public`, and selects Node.js 22. No dependencies, functions, or production environment variables are required. Deploy the repository root, not the Node server.
+
+Before accepting leads, open **Forms** in the Netlify project dashboard and enable **form detection**, then deploy (or redeploy). Confirm the `walkthrough` form appears after deployment. Submit a test from both `/` and `/fr` and confirm the entries arrive in Forms, including locale, consent, source, and campaign. JavaScript submissions use Netlify's URL-encoded form handling; the hidden `website` field is the spam honeypot.
+
+Configure submission notifications or integrations in Netlify if you want email or CRM delivery. The local server's `LEAD_WEBHOOK_URL` and `LEAD_WEBHOOK_TOKEN` settings do not apply to Netlify Forms. Existing `data/leads.jsonl` records are not uploaded or migrated. Only `public` is published.
+
+English is served at `/`; French is served at `/fr` and `/fr/`. Netlify configuration also supplies the local server's security headers. For manual drag-and-drop deployment, upload `public` and configure the routes/headers separately; repository deployment is recommended so `netlify.toml` is applied.
+
+See [Netlify Forms setup](https://docs.netlify.com/manage/forms/setup/) for form detection and submission handling.
+
+## Lead collection in local development
+
+The form POSTs URL-encoded data to `/`. The local server also accepts JSON at `/api/leads`. Valid submissions are saved to `data/leads.jsonl` on the server. This directory is never served over HTTP and is excluded from version control. Each line contains a JSON lead with consent, timestamp, interest, preferred language (`locale`), and campaign attribution (`utm_source` and `utm_campaign`). Treat this file as private customer information.
 
 Optional environment variables:
 
@@ -25,7 +37,7 @@ Optional environment variables:
 
 The form saves requests locally without a webhook; it does not send email or calendar invitations. Webhook delivery failures are logged, with the saved lead retained for manual recovery. Automatic retries are not implemented. Connect and test your CRM or email automation before directing paid traffic here. The webhook receives personal information, so use an endpoint you control.
 
-For production, run the Node server with persistent storage, HTTPS, process supervision, backups and an appropriate retention policy. Static-only hosting will not run the form endpoint. In-memory rate limiting is basic and per process; use edge rate limits for a public deployment.
+If hosting the Node server instead of Netlify, run it with persistent storage, HTTPS, process supervision, backups and an appropriate retention policy. Static-only hosting will not run the form endpoint. In-memory rate limiting is basic and per process; use edge rate limits for a public deployment.
 
 ## Design and content
 

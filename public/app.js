@@ -40,8 +40,7 @@ form.addEventListener('submit', async event => {
     fields.locale = french ? 'fr' : 'en';
     fields.source = new URLSearchParams(location.search).get('utm_source') || 'website';
     fields.campaign = new URLSearchParams(location.search).get('utm_campaign') || '';
-    const response = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
-    await response.json();
+    const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString() });
     if (!response.ok) throw new Error(response.status === 400 ? copy.invalid : response.status === 429 ? copy.limited : copy.failure);
     form.reset(); status.textContent = copy.success;
   } catch (error) { status.textContent = error.message === 'Failed to fetch' ? copy.connection : error.message; status.classList.add('error'); }

@@ -15,10 +15,12 @@ const server = createServer(async (req, res) => {
   res.setHeader('X-Frame-Options', 'DENY');
   try {
     const url = new URL(req.url, 'http://localhost');
-    if (url.pathname === '/api/leads') {
+    if (url.pathname === '/api/leads' || (url.pathname === '/' && req.method === 'POST')) {
       if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed.' });
       if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return json(res, 403, { error: 'Request origin not allowed.' });
-      if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Expected JSON.' });
+      const contentType = req.headers['content-type'] || '';
+      const encoded = contentType.startsWith('application/x-www-form-urlencoded');
+      if (!encoded && !contentType.startsWith('application/json')) return json(res, 415, { error: 'Expected JSON or URL-encoded form data.' });
       const ip = req.socket.remoteAddress;
       const now = Date.now();
       for (const [key, value] of limits) if (now - value.start > 3600000) limits.delete(key);
@@ -26,7 +28,7 @@ const server = createServer(async (req, res) => {
       if (++limit.count > 12) return json(res, 429, { error: 'Too many requests. Please try again later.' });
       limits.set(ip, limit);
       let body = ''; for await (const chunk of req) { body += chunk; if (Buffer.byteLength(body) > 12000) return json(res, 413, { error: 'Request too large.' }); }
-      let fields; try { fields = JSON.parse(body); } catch { return json(res, 400, { error: 'Invalid request.' }); }
+      let fields; try { fields = encoded ? Object.fromEntries(new URLSearchParams(body)) : JSON.parse(body); } catch { return json(res, 400, { error: 'Invalid request.' }); }
       if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return json(res, 400, { error: 'Invalid request.' });
       if (fields.website) return json(res, 200, { ok: true });
       const clean = key => typeof fields[key] === 'string' ? fields[key].trim() : '';

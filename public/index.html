@@ -364,7 +364,11 @@
               ><span>Clear next steps for your team</span>
             </div>
           </div>
-          <form id="lead-form">
+          <form id="lead-form" name="walkthrough" method="POST" action="/" data-netlify="true" netlify-honeypot="website">
+            <input type="hidden" name="form-name" value="walkthrough" />
+            <input type="hidden" name="locale" value="en" />
+            <input type="hidden" name="source" value="website" />
+            <input type="hidden" name="campaign" value="" />
             <h3>Book a MachinOps walkthrough</h3>
             <p>Tell us a little about your shop.</p>
             <div class="form-grid">
