@@ -45,7 +45,7 @@ If hosting the Node server instead of Netlify, run it with persistent storage, H
 - Product details, interconnection workflow, integrations, FAQs and lead form.
 - Mobile menu, product-interest selection, accessible form status and reduced-motion support.
 - Product previews are illustrative, not screenshots.
-- MCP is explicitly presented as discovery, not a shipped capability.
+- MCP agent connectivity has a dedicated section describing tools across DocuShop and Nexus.
 - No invented prices, customer logos, testimonials, or performance claims.
 - Google Fonts are optional; system font fallbacks apply when offline.
 
